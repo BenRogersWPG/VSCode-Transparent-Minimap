@@ -1,4 +1,12 @@
 # Changelog
+## \[3.6.15] (2026-12-06)
+### House Keeping
+* Tested on VS Code 1.149 🧪
+* Updated a few dependencies
+
+### Documentation
+* Updated image links in the Readme to be direct links instead of relative. Relative links were causing issues when the extension was being displayed in the VS Code for the Web extensions marketplace detail.
+
 ## \[3.6.14] (2026-11-25)
 ### House Keeping
 * Tested on VS Code 1.148 🧪
