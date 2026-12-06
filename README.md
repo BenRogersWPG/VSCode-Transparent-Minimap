@@ -105,6 +105,7 @@ See [CHANGELOG](https://github.com/BenRogersWPG/VSCode-Transparent-Minimap/blob/
 * **Unique Identifier:** BenRogersWPG.transparent-minimap
 * **Install URL:** [https://marketplace.visualstudio.com/items?itemName=BenRogersWPG.transparent-minimap](https://marketplace.visualstudio.com/items?itemName=BenRogersWPG.transparent-minimap)
 * **Project URL:** [https://github.com/BenRogersWPG/VSCode-Transparent-Minimap](https://github.com/BenRogersWPG/VSCode-Transparent-Minimap)
+* **Pages URL:** [https://benrogerswpg.github.io/VSCode-Transparent-Minimap/](https://benrogerswpg.github.io/VSCode-Transparent-Minimap/)
 
 * [![marketplace rating](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2FBenRogersWPG%2FVSCode-Transparent-Minimap%2Fmaster%2FREADME.md&search=Average%20Rating%3A%5C*%5C*%20(%5B%5Cd.%5D%2B)&replace=%241&label=Marketplace%20rating)](https://marketplace.visualstudio.com/items?itemName=BenRogersWPG.transparent-minimap&ssr=false#review-details)
 
