@@ -20,7 +20,7 @@ updates:
     directory: '/'
     schedule:
       interval: "cron"
-      cronjob: "30 14 * * *"
+      cronjob: "37 14 * * *"
       timezone: "America/Vancouver"
     open-pull-requests-limit: 100
     cooldown:
