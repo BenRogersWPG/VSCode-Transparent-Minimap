@@ -129,18 +129,31 @@ export function planColorCustomizationUpdates(input: PlanColorUpdatesInput): Set
 		hasWorkspaceOverrides: input.hasWorkspaceOverrides
 	});
 
+	const operations: SettingsUpdateOperation[] = [];
 	if (input.enabled) {
-		const currentScopeColors = target === 'workspace'
-			? input.workspaceColorCustomizations
-			: input.globalColorCustomizations;
-		const decision = computeApplyColorUpdate(currentScopeColors, input.desiredColor);
-		if (!decision.shouldUpdate) {
-			return [];
+		if (target === 'workspace') {
+			const decision = computeApplyColorUpdate(input.workspaceColorCustomizations, input.desiredColor);
+			if (decision.shouldUpdate) {
+				operations.push({ target: 'workspace', value: decision.nextValue });
+			}
+			return operations;
 		}
-		return [{ target, value: decision.nextValue }];
+
+		const globalDecision = computeApplyColorUpdate(input.globalColorCustomizations, input.desiredColor);
+		if (globalDecision.shouldUpdate) {
+			operations.push({ target: 'global', value: globalDecision.nextValue });
+		}
+
+		if (input.hasWorkspace) {
+			const workspaceCleanup = computeRemoveColorUpdate(input.workspaceColorCustomizations);
+			if (workspaceCleanup.shouldUpdate) {
+				operations.push({ target: 'workspace', value: workspaceCleanup.nextValue });
+			}
+		}
+
+		return operations;
 	}
 
-	const operations: SettingsUpdateOperation[] = [];
 	if (target === 'workspace') {
 		const workspaceDecision = computeRemoveColorUpdate(input.workspaceColorCustomizations);
 		if (workspaceDecision.shouldUpdate) {

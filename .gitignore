@@ -1,5 +1,3 @@
 out
 node_modules
 *.vsix
-src/web-extension.webpack.config.js
-src/web-extension.webpack.config.js.map

@@ -334,4 +334,119 @@ suite('SettingsManager Unit Test Suite', () => {
 		assert.deepStrictEqual(computeRemoveColorUpdate({}), { shouldUpdate: false });
 		assert.deepStrictEqual(computeRemoveColorUpdate({ 'editor.background': '#000' }), { shouldUpdate: false });
 	});
+
+	test('switching settingsScope back from workspace to global removes stale workspace managed keys', () => {
+		const operations = planColorCustomizationUpdates({
+			enabled: true,
+			desiredColor: '#00000000',
+			settingsScope: 'global',
+			hasWorkspace: true,
+			hasWorkspaceOverrides: false,
+			globalColorCustomizations: {
+				'minimap.background': '#00000000',
+				'scrollbar.shadow': '#00000000'
+			},
+			workspaceColorCustomizations: {
+				'minimap.background': '#FF000088',
+				'scrollbar.shadow': '#FF000088'
+			}
+		});
+
+		assert.deepStrictEqual(operations, [
+			{
+				target: 'workspace',
+				value: undefined
+			}
+		]);
+	});
+
+	test('removing workspace TransparentMinimap overrides cleans stale workspace keys while preserving other and theme-scoped workspace entries', () => {
+		const operations = planColorCustomizationUpdates({
+			enabled: true,
+			desiredColor: '#00000000',
+			settingsScope: 'global',
+			hasWorkspace: true,
+			hasWorkspaceOverrides: false,
+			globalColorCustomizations: {
+				'minimap.background': '#00000000',
+				'scrollbar.shadow': '#00000000'
+			},
+			workspaceColorCustomizations: {
+				'statusBar.background': '#333333',
+				'[Default Dark+]': {
+					'sideBar.background': '#252526'
+				},
+				'minimap.background': '#11223388',
+				'scrollbar.shadow': '#11223388'
+			}
+		});
+
+		assert.deepStrictEqual(operations, [
+			{
+				target: 'workspace',
+				value: {
+					'statusBar.background': '#333333',
+					'[Default Dark+]': {
+						'sideBar.background': '#252526'
+					}
+				}
+			}
+		]);
+	});
+
+	test('upgrading from legacy version updates global color and cleans stale legacy workspace keys so global takes effect', () => {
+		const operations = planColorCustomizationUpdates({
+			enabled: true,
+			desiredColor: '#FF000088',
+			settingsScope: 'global',
+			hasWorkspace: true,
+			hasWorkspaceOverrides: false,
+			globalColorCustomizations: undefined,
+			workspaceColorCustomizations: {
+				'minimap.background': '#00000000',
+				'scrollbar.shadow': '#00000000'
+			}
+		});
+
+		assert.deepStrictEqual(operations, [
+			{
+				target: 'global',
+				value: {
+					'minimap.background': '#FF000088',
+					'scrollbar.shadow': '#FF000088'
+				}
+			},
+			{
+				target: 'workspace',
+				value: undefined
+			}
+		]);
+	});
+
+	test('global mode does not touch clean workspace with unrelated color customizations', () => {
+		const operations = planColorCustomizationUpdates({
+			enabled: true,
+			desiredColor: '#FF000088',
+			settingsScope: 'global',
+			hasWorkspace: true,
+			hasWorkspaceOverrides: false,
+			globalColorCustomizations: undefined,
+			workspaceColorCustomizations: {
+				'statusBar.background': '#333333',
+				'[Default Dark+]': {
+					'sideBar.background': '#252526'
+				}
+			}
+		});
+
+		assert.deepStrictEqual(operations, [
+			{
+				target: 'global',
+				value: {
+					'minimap.background': '#FF000088',
+					'scrollbar.shadow': '#FF000088'
+				}
+			}
+		]);
+	});
 });

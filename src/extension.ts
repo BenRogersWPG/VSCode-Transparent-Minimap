@@ -19,7 +19,6 @@ export async function activate(context: vscode.ExtensionContext) {
 
 	// Notify the user that the extension has been activated successfully:
 	console.log('Thank you for installing Transparent Minimap, the extension is now active!');
-	await refreshSettings();
 
 	// Register a command to refresh the minimap settings:
 	context.subscriptions.push(vscode.commands.registerCommand('TransparentMinimap.refreshSettings', async () => {
@@ -40,6 +39,12 @@ export async function activate(context: vscode.ExtensionContext) {
 		vscode.commands.executeCommand('workbench.action.openSettings', 'TransparentMinimap.minimapColor');
 		vscode.window.showInformationMessage(`Adjust the minimap color. eg. 000000 no color, 00ff00 is full green`);
 	}));
+
+	try {
+		await refreshSettings();
+	} catch (error) {
+		console.error('Transparent Minimap: Failed to refresh settings on startup:', error);
+	}
 }
 
 /**Function to perform the minimap update without needing to restart VS Code

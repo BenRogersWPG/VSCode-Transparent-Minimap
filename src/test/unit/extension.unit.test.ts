@@ -374,4 +374,58 @@ suite('Extension Integration Unit Test Suite (Mocked VS Code)', () => {
 			mockVscode.ConfigurationTarget.Global
 		);
 	});
+
+	test('activate registers all commands before startup refresh and does not reject when startup update fails', async () => {
+		const consoleErrorStub = sandbox.stub(console, 'error');
+		mockVscode.rootUpdateStub.rejects(new Error('settings.json is read-only'));
+
+		const subscriptions: Array<{ dispose: () => void }> = [];
+		await extensionModule.activate({ subscriptions } as unknown as import('vscode').ExtensionContext);
+
+		assert.strictEqual(subscriptions.length, 3);
+		sinon.assert.calledWith(mockVscode.commands.registerCommand, 'TransparentMinimap.refreshSettings');
+		sinon.assert.calledWith(mockVscode.commands.registerCommand, 'TransparentMinimap.updateTransparency');
+		sinon.assert.calledWith(mockVscode.commands.registerCommand, 'TransparentMinimap.updateColor');
+		sinon.assert.callOrder(
+			mockVscode.commands.registerCommand,
+			mockVscode.rootUpdateStub
+		);
+		sinon.assert.calledOnce(consoleErrorStub);
+	});
+
+	test('refreshSettings in global mode cleans stale legacy workspace keys after updating global', async () => {
+		mockVscode.setConfigState({
+			settingsScope: 'global',
+			minimapColor: 'FF0000',
+			transparencyLevel: '88',
+			colorInspect: {
+				globalValue: undefined,
+				workspaceValue: {
+					'statusBar.background': '#333333',
+					'minimap.background': '#00000000',
+					'scrollbar.shadow': '#00000000'
+				}
+			}
+		});
+
+		await extensionModule.refreshSettings(false);
+		sinon.assert.calledTwice(mockVscode.rootUpdateStub);
+		sinon.assert.calledWithExactly(
+			mockVscode.rootUpdateStub.firstCall,
+			'workbench.colorCustomizations',
+			{
+				'minimap.background': '#FF000088',
+				'scrollbar.shadow': '#FF000088'
+			},
+			mockVscode.ConfigurationTarget.Global
+		);
+		sinon.assert.calledWithExactly(
+			mockVscode.rootUpdateStub.secondCall,
+			'workbench.colorCustomizations',
+			{
+				'statusBar.background': '#333333'
+			},
+			mockVscode.ConfigurationTarget.Workspace
+		);
+	});
 });
