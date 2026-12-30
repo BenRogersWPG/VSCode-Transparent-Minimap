@@ -1,4 +1,9 @@
 # Changelog
+## \[3.6.16] (2026-12-30)
+### House Keeping
+* Tested on VS Code 1.151 🧪
+* Updated a few dependencies
+
 ## \[3.6.15] (2026-12-06)
 ### House Keeping
 * Tested on VS Code 1.149 🧪
