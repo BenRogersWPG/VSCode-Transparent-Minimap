@@ -40,6 +40,10 @@ For example, `000000` is no color, `FF0000` would be fully red, `111111` would b
 
 Enable the extension to change the minimap to be transparent.
 
+### `TransparentMinimap.settingsScope`
+
+Controls where `workbench.colorCustomizations` entries for the minimap are written (`global` or `workspace`). Defaults to `global` (User settings) so `.vscode/settings.json` is not created in every workspace unless you explicitly set this to `workspace` or define workspace-level `TransparentMinimap.*` overrides.
+
 ## Future To-dos and Development Ideas 📝
 
 - Introduce localization and/or translation to add extension in more languages
